@@ -1,0 +1,28 @@
+from fastapi import APIRouter, status, UploadFile
+
+from common.autowired import Autowired
+
+from form_ocr_extractor.dtos import ExtractFieldCoordinatesResponse
+from form_ocr_extractor.mappers import ExtractFieldCoordinatesMapper
+from form_ocr_extractor.use_cases import ExtractFieldCoordinatesUseCase
+
+unfilled_form_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form"])
+
+
+@unfilled_form_router.post(
+    "/extract-field-coordinates",
+    summary="Extract field coordinates from an unfilled PDF form",
+    description=(
+        "Accepts a PDF file, scans each page for a Data Matrix code to use as page identifier "
+        "(falls back to page number if absent), extracts editable field coordinates, "
+        "and persists them as JSON files under resources/form/{uuid}/{page_id}/{page_id}.json."
+    ),
+    status_code=status.HTTP_201_CREATED,
+    response_model=ExtractFieldCoordinatesResponse,
+)
+async def extract_field_coordinates(
+    file: UploadFile, use_case: Autowired[ExtractFieldCoordinatesUseCase]
+) -> ExtractFieldCoordinatesResponse:
+    file_model = await ExtractFieldCoordinatesMapper.from_upload_file_to_model(file=file)
+    form_uuid = await use_case(file_model)
+    return ExtractFieldCoordinatesResponse(form_uuid=form_uuid)

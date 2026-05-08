@@ -1,0 +1,1 @@
+from .unfilled_form.extract_field_coordinates_mapper import ExtractFieldCoordinatesMapper
