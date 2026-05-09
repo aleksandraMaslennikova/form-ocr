@@ -2,9 +2,15 @@ from fastapi import APIRouter, status, UploadFile
 
 from common.autowired import Autowired
 
-from form_ocr_extractor.dtos import ExtractFieldCoordinatesResponse
-from form_ocr_extractor.mappers import ExtractFieldCoordinatesMapper
-from form_ocr_extractor.use_cases import ExtractFieldCoordinatesUseCase
+from form_ocr_extractor.dtos import (
+    ExtractFieldCoordinatesResponse,
+)
+from form_ocr_extractor.mappers import (
+    ExtractFieldCoordinatesMapper,
+)
+from form_ocr_extractor.use_cases import (
+    ExtractFieldCoordinatesUseCase,
+)
 
 unfilled_form_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form"])
 
@@ -26,3 +32,5 @@ async def extract_field_coordinates(
     file_model = await ExtractFieldCoordinatesMapper.from_upload_file_to_model(file=file)
     form_uuid = await use_case(file_model)
     return ExtractFieldCoordinatesResponse(form_uuid=form_uuid)
+
+

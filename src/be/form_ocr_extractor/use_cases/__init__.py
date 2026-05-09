@@ -1,3 +1,5 @@
 from .unfilled_form.extract_field_coordinates_use_case import (
     ExtractFieldCoordinatesUseCase,
 )
+
+from .unfilled_form_bff.get_form_use_case import GetFormUseCase
