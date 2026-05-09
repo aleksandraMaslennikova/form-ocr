@@ -1,2 +1,3 @@
+from .form_mapper import FormMapper
+
 from .unfilled_form.extract_field_coordinates_mapper import ExtractFieldCoordinatesMapper
-from .unfilled_form_bff.get_form_mapper import GetFormMapper

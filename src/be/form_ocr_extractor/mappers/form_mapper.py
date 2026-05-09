@@ -1,0 +1,34 @@
+from form_ocr_extractor.entities import FieldEntity, PageEntity
+from form_ocr_extractor.models import FieldModel, PageModel, FormModel
+from form_ocr_extractor.dtos import GetFieldResponse, GetPageResponse, GetFormResponse
+
+
+class FormMapper:
+    @staticmethod
+    def from_field_entity_to_model(entity: FieldEntity) -> FieldModel:
+        return FieldModel(name=entity.name, coordinates=entity.coordinates)
+
+    @staticmethod
+    def from_page_entity_to_model(entity: PageEntity, page_id: str) -> PageModel:
+        return PageModel(
+            page_id=page_id,
+            fields=[FormMapper.from_field_entity_to_model(entity=fe) for fe in entity.fields],
+        )
+
+    @staticmethod
+    def from_field_model_to_response(model: FieldModel) -> GetFieldResponse:
+        return GetFieldResponse(name=model.name, coordinates=model.coordinates)
+
+    @staticmethod
+    def from_page_model_to_response(model: PageModel) -> GetPageResponse:
+        return GetPageResponse(
+            page_id=model.page_id,
+            fields=[FormMapper.from_field_model_to_response(model=field) for field in model.fields],
+        )
+
+    @staticmethod
+    def from_form_model_to_response(model: FormModel) -> GetFormResponse:
+        return GetFormResponse(
+            form_uuid=model.form_uuid,
+            pages=[FormMapper.from_page_model_to_response(model=page) for page in model.pages],
+        )

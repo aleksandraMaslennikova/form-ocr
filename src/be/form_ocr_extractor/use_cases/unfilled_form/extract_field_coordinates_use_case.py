@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 from uuid import uuid4
 
 import fitz
@@ -10,26 +8,31 @@ from common.autowired import Autowired, service
 from common.loggers import get_logger
 from common.use_cases import _UseCase
 
-from configs import ResourcesConfig
-
+from form_ocr_extractor.entities import FieldEntity, FormEntity, PageEntity
 from form_ocr_extractor.models import UploadedFileModel, PageModel, FieldModel
+from form_ocr_extractor.repository import FormRepository, PageRepository
 
 logger = get_logger(__name__)
 
 
 @service
 class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
-    form_dir: Path
+    page_repository: PageRepository
+    form_repository: FormRepository
 
-    def __init__(self, resources_config: Autowired[ResourcesConfig]):
-        self.form_dir = Path(resources_config.form_dir)
+    def __init__(
+        self,
+        page_repository: Autowired[PageRepository],
+        form_repository: Autowired[FormRepository],
+    ):
+        self.page_repository = page_repository
+        self.form_repository = form_repository
 
     async def execute(self, file: UploadedFileModel) -> str:
         form_uuid = str(uuid4())
         logger.info(f"Processing form '{file.name}', assigned UUID: {form_uuid}")
 
-        # TODO: save the the pdf  in `self.form_dir / form_uuid`
-
+        page_ids = list()
         with fitz.open(stream=file.content, filetype="pdf") as pdf:
             for page_num in range(len(pdf)):
                 page = pdf.load_page(page_num)
@@ -37,7 +40,15 @@ class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
                 page_model = self._resolve_page_id(model=page_model, page=page)
                 page_model = self._extract_fields(model=page_model, page=page)
                 self._save_page_fields(model=page_model, form_uuid=form_uuid)
+                page_ids.append(page_model.page_id)
 
+        self.form_repository.save_pdf(
+            form_uuid=form_uuid, file_name=file.name, content=file.content
+        )
+        self.form_repository.save(
+            form_uuid=form_uuid,
+            entity=FormEntity(file_name=file.name, page_ids=page_ids),
+        )
         return form_uuid
 
     @staticmethod
@@ -77,10 +88,5 @@ class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
         logger.info(
             f"Persisting extracted fields for page `{model.page_id}` under form UUID `{form_uuid}`..."
         )
-        output_dir = self.form_dir / form_uuid / model.page_id
-        output_dir.mkdir(parents=True, exist_ok=True)
-        output_file = output_dir / f"{model.page_id}.json"
-        output_file.write_text(json.dumps(model.model_dump()["fields"], indent=4))
-        logger.info(
-            f"Saved {len(model.fields)} field(s) for page `{model.page_id}` → `{output_file}`"
-        )
+        entity = PageEntity(fields=[FieldEntity(name=f.name, coordinates=f.coordinates) for f in model.fields])
+        self.page_repository.save(form_uuid=form_uuid, page_id=model.page_id, entity=entity)
