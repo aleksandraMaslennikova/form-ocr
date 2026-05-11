@@ -5,12 +5,13 @@ from form_ocr_extractor.dtos import (
     GetFieldResponse,
     GetPageResponse,
     GetFormResponse,
+    UpdateFieldRequest,
 )
 
 
 class FormMapper:
     @staticmethod
-    def from_field_request_to_model(request: AddFieldRequest) -> FieldModel:
+    def from_field_request_to_model(request: AddFieldRequest | UpdateFieldRequest) -> FieldModel:
         return FieldModel(name=request.field_name, coordinates=request.coordinates)
 
     @staticmethod

@@ -7,16 +7,19 @@ from form_ocr_extractor.dtos import (
     GetPageResponse,
     GetFieldResponse,
     AddFieldRequest,
+    UpdateFieldRequest,
 )
 from form_ocr_extractor.mappers import FormMapper
 from form_ocr_extractor.models import (
     GetPageModel,
     AddFieldModel,
+    UpdateFieldModel,
 )
 from form_ocr_extractor.use_cases import (
     GetFormUseCase,
     GetPageUseCase,
     AddFieldUseCase,
+    UpdateFieldUseCase,
 )
 
 unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form BFF"])
@@ -66,6 +69,30 @@ async def add_field(
         form_uuid=form_uuid,
         page_id=page_id,
         field=FormMapper.from_field_request_to_model(request=request),
+    )
+    field_model = await use_case(model)
+    return FormMapper.from_field_model_to_response(model=field_model)
+
+
+@unfilled_form_bff_router.put(
+    "/{form_uuid}/pages/{page_id}/fields/{field_name}",
+    summary="Update a field's name and/or coordinates",
+    description="Replaces the field identified by its current name with the new name and coordinates.",
+    status_code=status.HTTP_200_OK,
+    response_model=GetFieldResponse,
+)
+async def update_field(
+    form_uuid: str,
+    page_id: str,
+    field_name: str,
+    request: UpdateFieldRequest,
+    use_case: Autowired[UpdateFieldUseCase],
+) -> GetFieldResponse:
+    model = UpdateFieldModel(
+        form_uuid=form_uuid,
+        page_id=page_id,
+        current_field_name=field_name,
+        updated_field=FormMapper.from_field_request_to_model(request=request),
     )
     field_model = await use_case(model)
     return FormMapper.from_field_model_to_response(model=field_model)
