@@ -5,12 +5,18 @@ from common.autowired import Autowired
 from form_ocr_extractor.dtos import (
     GetFormResponse,
     GetPageResponse,
+    GetFieldResponse,
+    AddFieldRequest,
 )
 from form_ocr_extractor.mappers import FormMapper
-from form_ocr_extractor.models import GetPageModel
+from form_ocr_extractor.models import (
+    GetPageModel,
+    AddFieldModel,
+)
 from form_ocr_extractor.use_cases import (
     GetFormUseCase,
     GetPageUseCase,
+    AddFieldUseCase,
 )
 
 unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form BFF"])
@@ -41,3 +47,25 @@ async def get_page(
     model = GetPageModel(form_uuid=form_uuid, page_id=page_id)
     page_model = await use_case(model)
     return FormMapper.from_page_model_to_response(model=page_model)
+
+
+@unfilled_form_bff_router.post(
+    "/{form_uuid}/pages/{page_id}/fields",
+    summary="Add a new field to a page",
+    description="Adds a new named field with its bounding box coordinates to the specified page.",
+    status_code=status.HTTP_201_CREATED,
+    response_model=GetFieldResponse,
+)
+async def add_field(
+    form_uuid: str,
+    page_id: str,
+    request: AddFieldRequest,
+    use_case: Autowired[AddFieldUseCase],
+) -> GetFieldResponse:
+    model = AddFieldModel(
+        form_uuid=form_uuid,
+        page_id=page_id,
+        field=FormMapper.from_field_request_to_model(request=request),
+    )
+    field_model = await use_case(model)
+    return FormMapper.from_field_model_to_response(model=field_model)
