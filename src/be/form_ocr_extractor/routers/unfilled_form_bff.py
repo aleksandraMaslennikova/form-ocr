@@ -14,12 +14,14 @@ from form_ocr_extractor.models import (
     GetPageModel,
     AddFieldModel,
     UpdateFieldModel,
+    DeleteFieldModel,
 )
 from form_ocr_extractor.use_cases import (
     GetFormUseCase,
     GetPageUseCase,
     AddFieldUseCase,
     UpdateFieldUseCase,
+    DeleteFieldUseCase,
 )
 
 unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form BFF"])
@@ -45,7 +47,9 @@ async def get_form(form_uuid: str, use_case: Autowired[GetFormUseCase]) -> GetFo
     response_model=GetPageResponse,
 )
 async def get_page(
-    form_uuid: str, page_id: str, use_case: Autowired[GetPageUseCase]
+    form_uuid: str,
+    page_id: str,
+    use_case: Autowired[GetPageUseCase],
 ) -> GetPageResponse:
     model = GetPageModel(form_uuid=form_uuid, page_id=page_id)
     page_model = await use_case(model)
@@ -96,3 +100,24 @@ async def update_field(
     )
     field_model = await use_case(model)
     return FormMapper.from_field_model_to_response(model=field_model)
+
+
+@unfilled_form_bff_router.delete(
+    "/{form_uuid}/pages/{page_id}/fields/{field_name}",
+    summary="Delete a field from a page",
+    description="Removes the named field from the page. Returns 204 No Content on success.",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_field(
+    form_uuid: str,
+    page_id: str,
+    field_name: str,
+    use_case: Autowired[DeleteFieldUseCase],
+) -> Response:
+    model = DeleteFieldModel(
+        form_uuid=form_uuid,
+        page_id=page_id,
+        field_name=field_name,
+    )
+    await use_case(model)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
