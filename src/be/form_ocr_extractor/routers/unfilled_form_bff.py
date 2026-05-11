@@ -1,13 +1,16 @@
 from fastapi import APIRouter, status, Response
 
 from common.autowired import Autowired
-from form_ocr_extractor.dtos import GetFormResponse
 
-from form_ocr_extractor.mappers import (
-    GetFormMapper,
+from form_ocr_extractor.dtos import (
+    GetFormResponse,
+    GetPageResponse,
 )
+from form_ocr_extractor.mappers import FormMapper
+from form_ocr_extractor.models import GetPageModel
 from form_ocr_extractor.use_cases import (
     GetFormUseCase,
+    GetPageUseCase,
 )
 
 unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form BFF"])
@@ -22,4 +25,19 @@ unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Fo
 )
 async def get_form(form_uuid: str, use_case: Autowired[GetFormUseCase]) -> GetFormResponse:
     form_model = await use_case(form_uuid)
-    return GetFormMapper.from_form_model_to_response(model=form_model)
+    return FormMapper.from_form_model_to_response(model=form_model)
+
+
+@unfilled_form_bff_router.get(
+    "/{form_uuid}/pages/{page_id}",
+    summary="Get fields for a single page",
+    description="Returns the field names and coordinates for the specified page of a form.",
+    status_code=status.HTTP_200_OK,
+    response_model=GetPageResponse,
+)
+async def get_page(
+    form_uuid: str, page_id: str, use_case: Autowired[GetPageUseCase]
+) -> GetPageResponse:
+    model = GetPageModel(form_uuid=form_uuid, page_id=page_id)
+    page_model = await use_case(model)
+    return FormMapper.from_page_model_to_response(model=page_model)
