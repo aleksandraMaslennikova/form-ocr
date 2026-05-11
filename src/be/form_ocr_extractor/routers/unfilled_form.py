@@ -3,15 +3,9 @@ from fastapi import APIRouter, status, UploadFile
 from common.autowired import Autowired
 from common.exceptions import CustomException
 
-from form_ocr_extractor.dtos import (
-    ExtractFieldCoordinatesResponse,
-)
-from form_ocr_extractor.mappers import (
-    ExtractFieldCoordinatesMapper,
-)
-from form_ocr_extractor.use_cases import (
-    ExtractFieldCoordinatesUseCase,
-)
+from form_ocr_extractor.dtos import ExtractFieldCoordinatesResponse
+from form_ocr_extractor.models import UploadedFileModel
+from form_ocr_extractor.use_cases import ExtractFieldCoordinatesUseCase
 
 unfilled_form_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form"])
 
@@ -35,8 +29,10 @@ async def extract_field_coordinates(
             message="Only PDF files are accepted",
             code=status.HTTP_400_BAD_REQUEST,
         )
-    file_model = await ExtractFieldCoordinatesMapper.from_upload_file_to_model(file=file)
+    file_model = UploadedFileModel(
+        name=file.filename,
+        mimetype=file.content_type,
+        content=await file.read(),
+    )
     form_uuid = await use_case(file_model)
     return ExtractFieldCoordinatesResponse(form_uuid=form_uuid)
-
-
