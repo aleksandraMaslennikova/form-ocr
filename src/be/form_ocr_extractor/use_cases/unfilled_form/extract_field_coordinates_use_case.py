@@ -9,6 +9,7 @@ from common.loggers import get_logger
 from common.use_cases import _UseCase
 
 from form_ocr_extractor.entities import FieldEntity, FormEntity, PageEntity
+from form_ocr_extractor.mappers import FormMapper
 from form_ocr_extractor.models import UploadedFileModel, PageModel, FieldModel
 from form_ocr_extractor.repository import FormRepository, PageRepository
 
@@ -32,15 +33,15 @@ class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
         form_uuid = str(uuid4())
         logger.info(f"Processing form '{file.name}', assigned UUID: {form_uuid}")
 
-        page_ids = list()
+        page_ids = dict()
         with fitz.open(stream=file.content, filetype="pdf") as pdf:
             for page_num in range(len(pdf)):
                 page = pdf.load_page(page_num)
-                page_model = PageModel(page_id=str(page_num + 1))
+                page_model = PageModel(page_id=str(page_num + 1), page_number=page_num + 1)
                 page_model = self._resolve_page_id(model=page_model, page=page)
                 page_model = self._extract_fields(model=page_model, page=page)
                 self._save_page_fields(model=page_model, form_uuid=form_uuid)
-                page_ids.append(page_model.page_id)
+                page_ids[page_model.page_number] = page_model.page_id
 
         self.form_repository.save_pdf(
             form_uuid=form_uuid, file_name=file.name, content=file.content
@@ -88,5 +89,8 @@ class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
         logger.info(
             f"Persisting extracted fields for page `{model.page_id}` under form UUID `{form_uuid}`..."
         )
-        entity = PageEntity(fields=[FieldEntity(name=f.name, coordinates=f.coordinates) for f in model.fields])
-        self.page_repository.save(form_uuid=form_uuid, page_id=model.page_id, entity=entity)
+        self.page_repository.save(
+            form_uuid=form_uuid,
+            page_id=model.page_id,
+            entity=FormMapper.from_page_model_to_entity(model=model),
+        )

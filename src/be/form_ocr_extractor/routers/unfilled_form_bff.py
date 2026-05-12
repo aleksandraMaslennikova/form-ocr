@@ -40,7 +40,7 @@ async def get_form(form_uuid: str, use_case: Autowired[GetFormUseCase]) -> GetFo
 
 
 @unfilled_form_bff_router.get(
-    "/{form_uuid}/pages/{page_id}",
+    "/{form_uuid}/pages/{page_number}",
     summary="Get fields for a single page",
     description="Returns the field names and coordinates for the specified page of a form.",
     status_code=status.HTTP_200_OK,
@@ -48,16 +48,16 @@ async def get_form(form_uuid: str, use_case: Autowired[GetFormUseCase]) -> GetFo
 )
 async def get_page(
     form_uuid: str,
-    page_id: str,
+    page_number: int,
     use_case: Autowired[GetPageUseCase],
 ) -> GetPageResponse:
-    model = GetPageModel(form_uuid=form_uuid, page_id=page_id)
+    model = GetPageModel(form_uuid=form_uuid, page_number=page_number)
     page_model = await use_case(model)
     return FormMapper.from_page_model_to_response(model=page_model)
 
 
 @unfilled_form_bff_router.post(
-    "/{form_uuid}/pages/{page_id}/fields",
+    "/{form_uuid}/pages/{page_number}/fields",
     summary="Add a new field to a page",
     description="Adds a new named field with its bounding box coordinates to the specified page.",
     status_code=status.HTTP_201_CREATED,
@@ -65,13 +65,13 @@ async def get_page(
 )
 async def add_field(
     form_uuid: str,
-    page_id: str,
+    page_number: int,
     request: AddFieldRequest,
     use_case: Autowired[AddFieldUseCase],
 ) -> GetFieldResponse:
     model = AddFieldModel(
         form_uuid=form_uuid,
-        page_id=page_id,
+        page_number=page_number,
         field=FormMapper.from_field_request_to_model(request=request),
     )
     field_model = await use_case(model)
@@ -79,7 +79,7 @@ async def add_field(
 
 
 @unfilled_form_bff_router.put(
-    "/{form_uuid}/pages/{page_id}/fields/{field_name}",
+    "/{form_uuid}/pages/{page_number}/fields/{field_name}",
     summary="Update a field's name and/or coordinates",
     description="Replaces the field identified by its current name with the new name and coordinates.",
     status_code=status.HTTP_200_OK,
@@ -87,14 +87,14 @@ async def add_field(
 )
 async def update_field(
     form_uuid: str,
-    page_id: str,
+    page_number: int,
     field_name: str,
     request: UpdateFieldRequest,
     use_case: Autowired[UpdateFieldUseCase],
 ) -> GetFieldResponse:
     model = UpdateFieldModel(
         form_uuid=form_uuid,
-        page_id=page_id,
+        page_number=page_number,
         current_field_name=field_name,
         updated_field=FormMapper.from_field_request_to_model(request=request),
     )
@@ -103,20 +103,20 @@ async def update_field(
 
 
 @unfilled_form_bff_router.delete(
-    "/{form_uuid}/pages/{page_id}/fields/{field_name}",
+    "/{form_uuid}/pages/{page_number}/fields/{field_name}",
     summary="Delete a field from a page",
     description="Removes the named field from the page. Returns 204 No Content on success.",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_field(
     form_uuid: str,
-    page_id: str,
+    page_number: int,
     field_name: str,
     use_case: Autowired[DeleteFieldUseCase],
 ) -> Response:
     model = DeleteFieldModel(
         form_uuid=form_uuid,
-        page_id=page_id,
+        page_number=page_number,
         field_name=field_name,
     )
     await use_case(model)

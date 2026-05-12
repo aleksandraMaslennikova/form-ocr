@@ -7,6 +7,7 @@ class FieldEntity(BaseModel):
 
 
 class PageEntity(BaseModel):
+    page_number: int = Field(description="1-based page number")
     fields: list[FieldEntity] = Field(description="Fields in the page")
 
     @field_serializer("fields")

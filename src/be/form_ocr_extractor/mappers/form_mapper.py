@@ -21,14 +21,15 @@ class FormMapper:
     @staticmethod
     def from_page_model_to_entity(model: PageModel) -> PageEntity:
         return PageEntity(
-            fields=[FormMapper.from_field_model_to_entity(model=fm) for fm in model.fields]
+            page_number=model.page_number,
+            fields=[FormMapper.from_field_model_to_entity(model=fm) for fm in model.fields],
         )
 
     @staticmethod
     def from_form_model_to_entity(model: FormModel, file_name: str) -> FormEntity:
         return FormEntity(
             file_name=file_name,
-            page_ids=[page.page_id for page in model.pages],
+            page_ids={page.page_number: page.page_id for page in model.pages},
         )
 
     @staticmethod
@@ -39,6 +40,7 @@ class FormMapper:
     def from_page_entity_to_model(entity: PageEntity, page_id: str) -> PageModel:
         return PageModel(
             page_id=page_id,
+            page_number=entity.page_number,
             fields=[FormMapper.from_field_entity_to_model(entity=fe) for fe in entity.fields],
         )
 
@@ -49,7 +51,7 @@ class FormMapper:
     @staticmethod
     def from_page_model_to_response(model: PageModel) -> GetPageResponse:
         return GetPageResponse(
-            page_id=model.page_id,
+            page_number=model.page_number,
             fields=[FormMapper.from_field_model_to_response(model=field) for field in model.fields],
         )
 

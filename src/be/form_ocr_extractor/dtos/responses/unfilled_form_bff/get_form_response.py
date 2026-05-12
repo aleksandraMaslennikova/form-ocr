@@ -7,7 +7,7 @@ class GetFieldResponse(BaseModel):
 
 
 class GetPageResponse(BaseModel):
-    page_id: str = Field(description="Page identifier")
+    page_number: int = Field(description="1-based page number")
     fields: list[GetFieldResponse] = Field(description="Fields on this page")
 
 
