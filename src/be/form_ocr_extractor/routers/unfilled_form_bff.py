@@ -22,9 +22,25 @@ from form_ocr_extractor.use_cases import (
     AddFieldUseCase,
     UpdateFieldUseCase,
     DeleteFieldUseCase,
+    GetPdfUseCase,
 )
 
 unfilled_form_bff_router = APIRouter(prefix="/unfilled-form", tags=["Unfilled Form BFF"])
+
+
+@unfilled_form_bff_router.get(
+    "/{form_uuid}/pdf",
+    summary="Download the PDF file for a form",
+    description="Returns the original PDF file associated with the given form UUID.",
+    status_code=status.HTTP_200_OK,
+)
+async def get_pdf(form_uuid: str, use_case: Autowired[GetPdfUseCase]) -> Response:
+    model = await use_case(form_uuid)
+    return Response(
+        content=model.content,
+        media_type=model.mime_type,
+        headers={"Content-Disposition": f'attachment; filename="{model.file_name}"'},
+    )
 
 
 @unfilled_form_bff_router.get(

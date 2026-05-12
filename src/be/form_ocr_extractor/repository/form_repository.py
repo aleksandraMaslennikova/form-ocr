@@ -47,6 +47,17 @@ class FormRepository:
         output_file.write_text(entity.model_dump_json(indent=4))
         logger.info(f"Saved form metadata for '{form_uuid}' → '{output_file}'")
 
+    def get_pdf(self, form_uuid: str) -> tuple[bytes, str]:
+        logger.info(f"Retrieving PDF for form '{form_uuid}'...")
+        form_entity = self.get_form(form_uuid=form_uuid)
+        pdf_file = self.form_dir / form_uuid / form_entity.file_name
+        if not pdf_file.exists():
+            raise CustomException(
+                message=f"PDF file for form '{form_uuid}' not found",
+                code=status.HTTP_404_NOT_FOUND,
+            )
+        return pdf_file.read_bytes(), form_entity.file_name
+
     def save_pdf(self, form_uuid: str, file_name: str, content: bytes) -> None:
         logger.info(f"Saving PDF '{file_name}' for form '{form_uuid}'...")
         form_path = self.form_dir / form_uuid
