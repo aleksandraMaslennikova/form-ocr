@@ -1,6 +1,6 @@
 from common.enums import _EnhancedStrEnum
 
 
-class HealthyStatus(_EnhancedStrEnum):
+class HealthyStatusEnum(_EnhancedStrEnum):
     OK = "ok"
     KO = "ko"

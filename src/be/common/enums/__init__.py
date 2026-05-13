@@ -1,2 +1,2 @@
 from ._enhanced_str_enum import _EnhancedStrEnum
-from .healthy_status import HealthyStatus
+from .healthy_status_enum import HealthyStatusEnum
