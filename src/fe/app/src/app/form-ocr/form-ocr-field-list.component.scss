@@ -1,0 +1,115 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.field-list-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+
+  .header-title {
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .page-label {
+    font-size: 10px;
+    color: #6b6b6b;
+    font-family: monospace;
+  }
+}
+
+.field-list-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.empty-state {
+  padding: 24px 16px;
+  font-size: 12px;
+  color: #6b6b6b;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.field-items { flex: 1; }
+
+.field-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: background 0.1s;
+
+  &.hovered { background: rgba(0,0,0,0.03); }
+  &.selected {
+    background: rgba(0,0,0,0.05);
+    border-left-color: #1a1a1a;
+  }
+}
+
+.field-index {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace;
+  font-size: 9px;
+  font-weight: 700;
+  background: #f0eee9;
+  color: #6b6b6b;
+
+  .field-item.selected & { background: #1a1a1a; color: white; }
+}
+
+.field-name-col { flex: 1; min-width: 0; }
+
+.field-name {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-meta {
+  font-size: 10px;
+  color: #6b6b6b;
+  font-family: monospace;
+  margin-top: 1px;
+}
+
+.btn-delete {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.10);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 11px;
+  transition: opacity 0.1s;
+
+  &:hover { background: rgba(0,0,0,0.05); }
+}

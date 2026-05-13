@@ -1,0 +1,34 @@
+<header [ngStyle]="getHeaderStyle()">
+  <div class="header-brand">
+    <div class="logo-box" [ngStyle]="getLogoBgStyle()">FO</div>
+    <div class="brand-text">{{ theme.app.brand }}</div>
+    <div class="tagline" [style.color]="theme.app.dim">{{ theme.app.tagline }}</div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="stepper" *ngIf="state">
+    <div class="step">
+      <div class="step-dot" [ngStyle]="getStepDotStyle(state.phase === 0, state.phase > 0)">
+        {{ state.phase > 0 ? '✓' : '0' }}
+      </div>
+      <div class="step-label">Upload</div>
+    </div>
+    <div class="step-divider" [style.background]="theme.app.rule"></div>
+    <div class="step">
+      <div class="step-dot" [ngStyle]="getStepDotStyle(state.phase === 1, false)">1</div>
+      <div class="step-label">Edit fields</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="file-info" [style.color]="theme.app.dim" *ngIf="state?.fileName">
+    <span class="file-indicator"></span>
+    {{ state.fileName }}
+    <span *ngIf="state.fileSize"> · {{ formatBytes(state.fileSize) }}</span>
+  </div>
+  <div class="file-info" [style.color]="theme.app.dim" *ngIf="!state?.fileName">No document loaded</div>
+
+  <button [ngStyle]="getButtonStyle()" (click)="reset()">Reset</button>
+</header>

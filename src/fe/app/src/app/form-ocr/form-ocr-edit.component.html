@@ -1,0 +1,29 @@
+<div class="edit-phase">
+  <app-form-ocr-toolbar
+    [theme]="theme"
+    [state]="state"
+    [stateService]="stateService">
+  </app-form-ocr-toolbar>
+
+  <div class="edit-content">
+    <div class="pdf-col">
+      <app-form-ocr-pdf-viewer
+        [theme]="theme"
+        [state]="state"
+        [stateService]="stateService">
+      </app-form-ocr-pdf-viewer>
+    </div>
+    <div class="sidebar">
+      <app-form-ocr-inspector
+        [theme]="theme"
+        [state]="state"
+        [stateService]="stateService">
+      </app-form-ocr-inspector>
+      <app-form-ocr-field-list
+        [theme]="theme"
+        [state]="state"
+        [stateService]="stateService">
+      </app-form-ocr-field-list>
+    </div>
+  </div>
+</div>

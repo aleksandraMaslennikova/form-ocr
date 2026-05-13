@@ -1,0 +1,32 @@
+<div class="field-list-header">
+  <div class="header-title">Fields · {{ getPageFields().length }}</div>
+  <div class="page-label">page {{ state.page }}</div>
+</div>
+
+<div class="field-list-body">
+  <div *ngIf="getPageFields().length === 0" class="empty-state">
+    No fields on this page.<br>Switch pages or use <b>Draw</b> to add one.
+  </div>
+
+  <div class="field-items">
+    <div *ngFor="let field of getPageFields(); let i = index"
+      #fieldItem
+      class="field-item"
+      [class.selected]="isSelected(field.id)"
+      [class.hovered]="isHovered(field.id)"
+      (mouseenter)="hoverField(field.id)"
+      (mouseleave)="hoverField(null)"
+      (click)="selectField(field.id)">
+
+      <div class="field-index">{{ i + 1 }}</div>
+      <div class="field-name-col">
+        <div class="field-name">{{ field.name }}</div>
+        <div class="field-meta">{{ fieldSizePx(field) }}</div>
+      </div>
+      <button class="btn-delete"
+        (click)="deleteField(field.id, $event)"
+        [style.opacity]="isSelected(field.id) || isHovered(field.id) ? 1 : 0"
+        title="Delete field">×</button>
+    </div>
+  </div>
+</div>

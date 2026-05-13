@@ -1,0 +1,72 @@
+<div class="inspector-container">
+  <div *ngIf="!getSelected()" class="inspector-empty">
+    Select a field on the canvas or in the list to edit its properties.<br>
+    Toggle <b>Draw</b> in the toolbar to add a field by dragging.
+  </div>
+
+  <div *ngIf="getSelected() as field" class="inspector-form">
+    <div class="inspector-header">
+      <div class="selected-indicator"></div>
+      <div class="header-label">Selected field</div>
+    </div>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text"
+        [value]="field.name"
+        (blur)="updateName($any($event.target).value)"
+        (keydown.enter)="updateName($any($event.target).value); $any($event.target).blur()"
+        class="form-input">
+    </div>
+
+    <div class="form-group">
+      <label>Type</label>
+      <select
+        [value]="field.type"
+        (change)="updateType($any($event.target).value)"
+        class="form-input">
+        <option *ngFor="let t of fieldTypes" [value]="t">{{ t }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Bounding box (px)</label>
+      <div class="coord-grid">
+        <div class="coord-field">
+          <label>x</label>
+          <input type="number" step="1" min="0"
+            [value]="coordPx(field, 'x')"
+            (blur)="updateCoord('x', $any($event.target).value)"
+            (keydown.enter)="updateCoord('x', $any($event.target).value)"
+            class="form-input">
+        </div>
+        <div class="coord-field">
+          <label>y</label>
+          <input type="number" step="1" min="0"
+            [value]="coordPx(field, 'y')"
+            (blur)="updateCoord('y', $any($event.target).value)"
+            (keydown.enter)="updateCoord('y', $any($event.target).value)"
+            class="form-input">
+        </div>
+        <div class="coord-field">
+          <label>width</label>
+          <input type="number" step="1" min="0"
+            [value]="coordPx(field, 'w')"
+            (blur)="updateCoord('w', $any($event.target).value)"
+            (keydown.enter)="updateCoord('w', $any($event.target).value)"
+            class="form-input">
+        </div>
+        <div class="coord-field">
+          <label>height</label>
+          <input type="number" step="1" min="0"
+            [value]="coordPx(field, 'h')"
+            (blur)="updateCoord('h', $any($event.target).value)"
+            (keydown.enter)="updateCoord('h', $any($event.target).value)"
+            class="form-input">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-danger" (click)="delete()">Delete field</button>
+  </div>
+</div>

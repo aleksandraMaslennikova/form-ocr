@@ -1,0 +1,20 @@
+<div class="toolbar">
+  <button class="seg-btn" [class.active]="state.mode === 'select'" (click)="toggleMode('select')">
+    <span class="icon">↖</span> Select
+  </button>
+  <button class="seg-btn" [class.active]="state.mode === 'draw'" (click)="toggleMode('draw')">
+    <span class="icon">▭</span> Draw field
+  </button>
+
+  <div class="spacer"></div>
+
+  <div class="field-count">{{ state.fields.length }} fields</div>
+
+  <div class="success-badge" *ngIf="state.submitted">
+    ✓ Fields saved
+  </div>
+
+  <button class="btn-primary" (click)="submit()" *ngIf="!state.submitted">
+    Submit fields →
+  </button>
+</div>

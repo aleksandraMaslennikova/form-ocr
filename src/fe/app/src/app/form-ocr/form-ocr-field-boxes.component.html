@@ -1,0 +1,57 @@
+<div class="boxes-overlay" #container
+  [class.draw-mode]="state.mode === 'draw'"
+  (mousedown)="onContainerMouseDown($event)"
+  (click)="deselectAll($event)">
+
+  <div *ngFor="let field of fields"
+    class="field-box"
+    [class.selected]="isSelected(field.id)"
+    [class.hovered]="isHovered(field.id)"
+    [style.left.px]="canvasDims ? px(field.x, canvasDims.w) : 0"
+    [style.top.px]="canvasDims ? px(field.y, canvasDims.h) : 0"
+    [style.width.px]="canvasDims ? px(field.w, canvasDims.w) : 0"
+    [style.height.px]="canvasDims ? px(field.h, canvasDims.h) : 0"
+    (mouseenter)="stateService.setHoveredField(field.id)"
+    (mouseleave)="stateService.setHoveredField(null)"
+    (mousedown)="startDrag($event, field, 'move')"
+    (click)="selectField(field.id, $event)">
+
+    <div class="field-tag">
+      <span class="tag-text">{{ field.name }}</span>
+    </div>
+
+    <div class="resize-handle" (mousedown)="startDrag($event, field, 'se')"></div>
+  </div>
+
+  <!-- Draw preview rectangle -->
+  <div *ngIf="state.drawing && canvasDims" class="draw-preview"
+    [style.left.px]="px(state.drawing.x, canvasDims.w)"
+    [style.top.px]="px(state.drawing.y, canvasDims.h)"
+    [style.width.px]="px(state.drawing.w, canvasDims.w)"
+    [style.height.px]="px(state.drawing.h, canvasDims.h)">
+  </div>
+
+  <!-- Keep drawn rectangle visible while the name input is open -->
+  <div *ngIf="pendingName && pendingRect && canvasDims" class="draw-preview"
+    [style.left.px]="px(pendingRect.x, canvasDims.w)"
+    [style.top.px]="px(pendingRect.y, canvasDims.h)"
+    [style.width.px]="px(pendingRect.w, canvasDims.w)"
+    [style.height.px]="px(pendingRect.h, canvasDims.h)">
+  </div>
+
+  <!-- Inline name input after draw -->
+  <div *ngIf="pendingName && pendingRect && canvasDims" class="name-prompt"
+    [style.left.px]="px(pendingRect.x, canvasDims.w)"
+    [style.top.px]="px(pendingRect.y + pendingRect.h, canvasDims.h)">
+    <input
+      class="name-input"
+      type="text"
+      [(ngModel)]="nameInputValue"
+      (keydown.enter)="confirmPendingField()"
+      (keydown.escape)="cancelPendingField()"
+      placeholder="Field name"
+      autofocus>
+    <button class="name-ok" (click)="confirmPendingField()">Add</button>
+    <button class="name-cancel" (click)="cancelPendingField()">×</button>
+  </div>
+</div>

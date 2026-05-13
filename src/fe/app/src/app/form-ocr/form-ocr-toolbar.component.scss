@@ -1,0 +1,86 @@
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #fafaf7;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #4a4a4a;
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+
+  &.active {
+    background: #1a1a1a;
+    color: white;
+    border-color: #1a1a1a;
+  }
+
+  &:hover:not(.active) { background: rgba(0,0,0,0.04); }
+
+  .icon { font-family: monospace; font-weight: 700; }
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(0,0,0,0.08);
+  margin: 0 4px;
+}
+
+.btn-ghost {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.10);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 11px;
+
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:hover:not(:disabled) { background: rgba(0,0,0,0.04); }
+}
+
+.spacer { flex: 1; }
+
+.field-count {
+  font-size: 11px;
+  color: #6b6b6b;
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.success-badge {
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #e7f3ec;
+  color: #1a6b3f;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.btn-primary {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid #1a1a1a;
+  background: #1a1a1a;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+
+  &:hover { opacity: 0.9; }
+}

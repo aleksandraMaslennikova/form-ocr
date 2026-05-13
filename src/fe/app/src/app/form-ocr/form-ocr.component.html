@@ -1,0 +1,21 @@
+<div [ngStyle]="getContainerStyle()" class="form-ocr-root">
+  <app-form-ocr-header
+    [theme]="theme"
+    [state]="(state$ | async)!"
+    (onReset)="onReset()">
+  </app-form-ocr-header>
+
+  <div class="form-ocr-body" *ngIf="state$ | async as state">
+    <app-form-ocr-upload
+      *ngIf="state.phase === 0"
+      [theme]="theme">
+    </app-form-ocr-upload>
+
+    <app-form-ocr-edit
+      *ngIf="state.phase === 1"
+      [theme]="theme"
+      [state]="state"
+      [stateService]="stateService">
+    </app-form-ocr-edit>
+  </div>
+</div>

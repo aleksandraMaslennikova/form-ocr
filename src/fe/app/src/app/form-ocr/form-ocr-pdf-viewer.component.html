@@ -1,0 +1,52 @@
+<div class="pdf-viewer-card">
+  <!-- PDF document (ng2-pdf-viewer) + field overlay -->
+  <div class="pdf-area" *ngIf="pdfSrc" #pdfArea>
+    <pdf-viewer
+      [src]="pdfSrc"
+      [page]="state.page"
+      [render-text]="false"
+      [zoom]="zoom"
+      [original-size]="true"
+      [show-all]="false"
+      (after-load-complete)="onPdfLoaded($event)"
+      (page-rendered)="onPageRendered($event)"
+      class="pdf-canvas">
+    </pdf-viewer>
+
+    <!-- Field boxes overlay — sits on top of the rendered PDF page -->
+    <div class="overlay-wrap" #overlay>
+      <app-form-ocr-field-boxes
+        [theme]="theme"
+        [fields]="stateService.getPageFields()"
+        [state]="state"
+        [stateService]="stateService"
+        [canvasDims]="state.renderedDimensions[state.page]">
+      </app-form-ocr-field-boxes>
+    </div>
+  </div>
+
+  <div class="loading-msg" *ngIf="!pdfSrc">
+    Loading PDF…
+  </div>
+
+  <!-- Page navigator -->
+  <div class="page-nav" *ngIf="state.totalPages > 0">
+    <button class="nav-btn" (click)="goToPage(state.page - 1)" [disabled]="!canGoToPrev()">‹</button>
+    <div class="page-dots">
+      <button
+        *ngFor="let i of pageNumbers()"
+        class="page-dot"
+        [class.active]="i === state.page"
+        (click)="goToPage(i)">
+        {{ i }}
+      </button>
+    </div>
+    <button class="nav-btn" (click)="goToPage(state.page + 1)" [disabled]="!canGoToNext()">›</button>
+  </div>
+
+  <div class="zoom-controls">
+    <button class="zoom-btn" (click)="zoomOut()" [disabled]="zoom <= ZOOM_MIN">−</button>
+    <span class="zoom-label">{{ zoomPercent }}</span>
+    <button class="zoom-btn" (click)="zoomIn()" [disabled]="zoom >= ZOOM_MAX">+</button>
+  </div>
+</div>

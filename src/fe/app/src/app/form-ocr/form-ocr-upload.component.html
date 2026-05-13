@@ -1,0 +1,57 @@
+<div class="upload-container">
+  <div class="upload-content">
+    <div class="upload-header">
+      <h1>Upload a document</h1>
+      <p>Drop a PDF and we'll detect editable fields with bounding boxes you can review and adjust.</p>
+    </div>
+
+    <div
+      class="dropzone"
+      [class.dragover]="dragOver"
+      [class.has-file]="!!selectedFile"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave()"
+      (drop)="onDrop($event)">
+      <div class="dropzone-icon">↓</div>
+      <div class="dropzone-text">
+        <h3>{{ selectedFile ? selectedFile.name : 'Drop your PDF here' }}</h3>
+        <p *ngIf="!selectedFile">or click below to pick a file · max 25 MB</p>
+        <p *ngIf="selectedFile">{{ formatBytes(selectedFile.size) }} · ready to upload</p>
+      </div>
+      <button class="btn-primary" (click)="openFilePicker()" [disabled]="uploading">
+        {{ uploading ? 'Processing…' : (selectedFile ? 'Change file' : 'Choose file') }}
+      </button>
+      <input #fileInput type="file" accept=".pdf,application/pdf" style="display:none" (change)="onFileInput($event)">
+
+      <div class="progress-bar" *ngIf="uploading">
+        <div class="progress-fill progress-indeterminate"></div>
+      </div>
+    </div>
+
+    <div class="file-row" *ngIf="selectedFile">
+      <div class="file-doc-icon">
+        <div class="line"></div>
+        <div class="line short"></div>
+        <div class="line short"></div>
+      </div>
+      <div class="file-info-col">
+        <div class="file-name">{{ selectedFile.name }}</div>
+        <div class="file-meta">{{ formatBytes(selectedFile.size) }}
+          <span *ngIf="uploading"> · Processing…</span>
+        </div>
+      </div>
+      <div class="file-status" *ngIf="uploading">processing</div>
+    </div>
+
+    <div class="error-msg" *ngIf="uploadError">
+      {{ uploadError }}
+    </div>
+
+    <div class="upload-actions">
+      <button class="btn-ghost" (click)="cancel()" [disabled]="uploading">Cancel</button>
+      <button class="btn-primary" (click)="submit()" [disabled]="!selectedFile || uploading">
+        {{ uploading ? 'Processing…' : 'Submit & detect fields →' }}
+      </button>
+    </div>
+  </div>
+</div>
