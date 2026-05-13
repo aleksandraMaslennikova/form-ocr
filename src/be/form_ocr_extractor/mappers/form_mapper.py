@@ -1,4 +1,5 @@
 from form_ocr_extractor.entities import FieldEntity, FormEntity, PageEntity
+from form_ocr_extractor.enums import FormIngestionStatusEnum
 from form_ocr_extractor.models import FieldModel, PageModel, FormModel
 from form_ocr_extractor.dtos import (
     AddFieldRequest,
@@ -26,9 +27,12 @@ class FormMapper:
         )
 
     @staticmethod
-    def from_form_model_to_entity(model: FormModel, file_name: str) -> FormEntity:
+    def from_form_model_to_entity(
+        model: FormModel, file_name: str, ingestion_status: FormIngestionStatusEnum
+    ) -> FormEntity:
         return FormEntity(
             file_name=file_name,
+            ingestion_status=ingestion_status,
             page_ids={page.page_number: page.page_id for page in model.pages},
         )
 

@@ -9,6 +9,7 @@ from common.loggers import get_logger
 from common.use_cases import _UseCase
 
 from form_ocr_extractor.entities import FieldEntity, FormEntity, PageEntity
+from form_ocr_extractor.enums import FormIngestionStatusEnum
 from form_ocr_extractor.mappers import FormMapper
 from form_ocr_extractor.models import UploadedFileModel, PageModel, FieldModel
 from form_ocr_extractor.repository import FormRepository, PageRepository
@@ -48,7 +49,11 @@ class ExtractFieldCoordinatesUseCase(_UseCase[UploadedFileModel, str]):
         )
         self.form_repository.save(
             form_uuid=form_uuid,
-            entity=FormEntity(file_name=file.name, page_ids=page_ids),
+            entity=FormEntity(
+                file_name=file.name,
+                page_ids=page_ids,
+                ingestion_status=FormIngestionStatusEnum.UPLOADED,
+            ),
         )
         return form_uuid
 
