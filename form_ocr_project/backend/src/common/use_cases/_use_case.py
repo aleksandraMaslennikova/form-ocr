@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from pydantic import BaseModel
 
-from be.common.loggers import get_logger
+from common.loggers import get_logger
 
 logger = get_logger(__name__)
 
@@ -17,9 +17,7 @@ class _UseCase[InputType: AnyInput, OutputType: AnyOutput](ABC):
         logger.info(f"Use case `{self.__class__.__name__}` - starting execution...")
         try:
             result = await self.execute(input_data)
-            logger.info(
-                f"Use case `{self.__class__.__name__}` - successfully completed."
-            )
+            logger.info(f"Use case `{self.__class__.__name__}` - successfully completed.")
             return result
         except Exception as e:
             logger.exception(

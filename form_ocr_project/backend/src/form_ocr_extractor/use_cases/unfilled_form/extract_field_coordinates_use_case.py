@@ -8,7 +8,7 @@ from common.autowired import Autowired, service
 from common.loggers import get_logger
 from common.use_cases import _UseCase
 
-from form_ocr_extractor.entities import FieldEntity, FormEntity, PageEntity
+from form_ocr_extractor.entities import FormEntity
 from form_ocr_extractor.enums import FormIngestionStatusEnum
 from form_ocr_extractor.mappers import FormMapper
 from form_ocr_extractor.models import UploadedFileModel, PageModel, FieldModel
